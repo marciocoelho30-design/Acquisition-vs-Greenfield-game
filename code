@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acquisition vs. Greenfield Investment Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .budget-bar {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        .budget-info {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .budget-item {
+            text-align: center;
+        }
+
+        .budget-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .budget-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.05em;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .scenario-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .scenario-header h2 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .scenario-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .info-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-section li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-section li:last-child {
+            border-bottom: none;
+        }
+
+        .info-section li strong {
+            color: #333;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .option-card {
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .option-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .option-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .option-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .option-card .cost {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+            margin: 15px 0;
+        }
+
+        .option-details {
+            margin-top: 15px;
+        }
+
+        .option-details li {
+            padding: 5px 0;
+            color: #555;
+        }
+
+        .decision-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .factors-input {
+            display: grid;
+            gap: 15px;
+        }
+
+        .results-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .result-card {
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .result-card.winner {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: 3px solid #0f8770;
+            transform: scale(1.05);
+        }
+
+        .result-card.loser {
+            background: #f8f9fa;
+            border: 3px solid #ddd;
+        }
+
+        .result-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .result-card.winner h3 {
+            color: white;
+        }
+
+        .result-metrics {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .result-card.loser .metric-row {
+            border-bottom: 1px solid #ddd;
+        }
+
+        .metric-label {
+            font-weight: 600;
+        }
+
+        .winner-badge {
+            background: rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .justification {
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 5px solid #38ef7d;
+        }
+
+        .justification h3 {
+            color: #11998e;
+            margin-bottom: 15px;
+        }
+
+        .justification ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .justification li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .justification li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #38ef7d;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .financial-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .financial-summary h3 {
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .financial-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            font-size: 1.1em;
+        }
+
+        .financial-row:last-child {
+            border-bottom: none;
+            font-size: 1.3em;
+            font-weight: bold;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255,255,255,0.5);
+        }
+
+        .reflection-section {
+            margin-top: 30px;
+        }
+
+        .reflection-question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .reflection-question h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .final-score {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .final-score h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .final-score .total {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .round-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .round-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+        }
+
+        .round-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .round-card .choice {
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .round-card .profit {
+            font-size: 1.5em;
+            color: #11998e;
+            font-weight: bold;
+        }
+
+        .waiting-screen-content {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .waiting-icon {
+            font-size: 5em;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        .waiting-screen-content h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .waiting-screen-content p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .code-input-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .code-input-section input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.3em;
+            text-align: center;
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: bold;
+        }
+
+        .code-error {
+            color: #f5576c;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .decision-summary {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .decision-summary h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .decision-summary .choice-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+
+        @media (max-width: 768px) {
+            .scenario-content,
+            .options-grid,
+            .results-comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Acquisition vs. Greenfield Investment Game</h1>
+            <p>Strategic Market Entry Decisions in International Business</p>
+            <div class="budget-bar">
+                <div class="budget-info">
+                    <div class="budget-item">
+                        <div class="budget-label">Current Round</div>
+                        <div class="budget-value" id="currentRound">-</div>
+                    </div>
+                    <div class="budget-item">
+                        <div class="budget-label">Available Budget</div>
+                        <div class="budget-value" id="availableBudget">$150M</div>
+                    </div>
+                    <div class="budget-item">
+                        <div class="budget-label">Total Profit</div>
+                        <div class="budget-value" id="totalProfit">$0M</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Setup Screen -->
+            <div class="screen active" id="setupScreen">
+                <h2 style="margin-bottom: 30px; color: #667eea;">Welcome to the Game!</h2>
+                <div class="form-group">
+                    <label>Group Number:</label>
+                    <input type="text" id="groupNumber" placeholder="Enter your group number">
+                </div>
+                <div class="form-group">
+                    <label>Team Members:</label>
+                    <textarea id="teamMembers" placeholder="Enter team member names (one per line)"></textarea>
+                </div>
+                <button class="btn" onclick="startGame()">Start Game</button>
+            </div>
+
+            <!-- Round Screens -->
+            <div class="screen" id="roundScreen"></div>
+
+            <!-- Waiting Screen -->
+            <div class="screen" id="waitingScreen"></div>
+
+            <!-- Results Screen -->
+            <div class="screen" id="resultsScreen"></div>
+
+            <!-- Final Screen -->
+            <div class="screen" id="finalScreen"></div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            groupNumber: '',
+            teamMembers: '',
+            currentRound: 0,
+            budget: 150,
+            totalProfit: 0,
+            rounds: [],
+            decisions: []
+        };
+
+        // Professor codes for each round - you can customize these
+        const professorCodes = {
+            1: 'BRAZIL2025',
+            2: 'INDIA2025',
+            3: 'GERMANY2025',
+            4: 'SINGAPORE2025'
+        };
+
+        // Round Data
+        const rounds = [
+            {
+                number: 1,
+                title: "Brazil - Sports Apparel Market",
+                company: "AthleteFirst",
+                description: "Your company, AthleteFirst, is a mid-sized sports apparel manufacturer based in Canada with annual revenues of $250 million. You're entering the Brazilian sports apparel market.",
+                goals: [
+                    "Enter the Brazilian sports apparel market (growing at 9% annually)",
+                    "Establish manufacturing capabilities for Latin America",
+                    "Achieve profitability within 5 years"
+                ],
+                market: [
+                    "Market size: $5.2 billion annually",
+                    "Growing fitness culture in urban centers",
+                    "High import tariffs (35%) on finished products",
+                    "Complex tax and business regulations",
+                    "Fluctuating currency (Real)"
+                ],
+                acquisition: {
+                    name: "BrasilFit",
+                    cost: 73,
+                    details: [
+                        "8% market share in Brazil",
+                        "$90M annual revenue, 7% profit margin",
+                        "3 manufacturing facilities in São Paulo",
+                        "450 employees with experienced management",
+                        "Strong regional brand recognition",
+                        "Older equipment (avg. 8 years)",
+                        "Needs $12M updates within 3 years"
+                    ]
+                },
+                greenfield: {
+                    name: "New Facility",
+                    cost: 70,
+                    details: [
+                        "Land and facility construction: $38M",
+                        "Equipment and setup: $14M",
+                        "Regulatory approvals: $3M",
+                        "Hiring and training: $5M",
+                        "Marketing and brand establishment: $10M",
+                        "18-24 months to operational",
+                        "Latest manufacturing technologies"
+                    ]
+                },
+                results: {
+                    acquisition: { profit: 41, revenue: 510, marketShare: "11%", roi: "48%", breakeven: "Mid-Year 2" },
+                    greenfield: { profit: 27, revenue: 340, marketShare: "6%", roi: "39%", breakeven: "Mid-Year 3" },
+                    winner: "acquisition",
+                    justification: [
+                        "Faster market entry with immediate revenue generation",
+                        "Established distribution channels and customer base",
+                        "Higher 5-year profit ($41M vs $27M)",
+                        "Better ROI (48% vs 39%)",
+                        "Earlier break-even point (Mid-Year 2 vs Mid-Year 3)",
+                        "Existing relationships navigated complex Brazilian regulations"
+                    ]
+                }
+            },
+            {
+                number: 2,
+                title: "India - Medical Technology Market",
+                company: "HealthTech Innovations (AthleteFirst Division)",
+                description: "Your company has diversified into medical wearable technology. You're entering the rapidly growing Indian healthcare technology market with devices that monitor vital signs and physical activity.",
+                goals: [
+                    "Enter the Indian medical technology market",
+                    "Establish local R&D capability",
+                    "Build relationships with healthcare providers",
+                    "Achieve profitability within 4 years"
+                ],
+                market: [
+                    "Market size: $11 billion annually, growing at 15%",
+                    "Wearable health tech growing at 22% annually",
+                    "Price-sensitive market with growing middle class",
+                    "Government push for digital health initiatives",
+                    "Strong local technical talent pool",
+                    "'Make in India' initiative preference"
+                ],
+                acquisition: {
+                    name: "MediTech Solutions",
+                    cost: 37,
+                    details: [
+                        "5% market share in wearable health devices",
+                        "$35M annual revenue, 11% profit margin",
+                        "R&D facility in Bangalore (85 engineers)",
+                        "Manufacturing facility in Chennai",
+                        "Regulatory approvals for 6 device categories",
+                        "Partnerships with 3 major hospital chains",
+                        "Needs $5M to meet quality standards"
+                    ]
+                },
+                greenfield: {
+                    name: "New Facility",
+                    cost: 27,
+                    details: [
+                        "Land and construction: $12M",
+                        "Equipment and technology: $8M",
+                        "Regulatory approvals: $3M",
+                        "Hiring and training: $4M",
+                        "12-16 months to operational",
+                        "Additional 6-8 months for first approval",
+                        "$2M government tax benefits"
+                    ]
+                },
+                results: {
+                    acquisition: { profit: 29, roi: "78%" },
+                    greenfield: { profit: 32, roi: "128%" },
+                    winner: "greenfield",
+                    justification: [
+                        "Government incentives for new foreign investments ($2M tax benefits)",
+                        "Lower initial investment requirement ($27M vs $37M)",
+                        "Higher 4-year profit ($32M vs $29M)",
+                        "Much better ROI (128% vs 78%)",
+                        "Ability to build with latest technology from the start",
+                        "Access to competitive local talent pool"
+                    ]
+                }
+            },
+            {
+                number: 3,
+                title: "Germany - Renewable Energy Market",
+                company: "GreenPower Solutions (AthleteFirst Division)",
+                description: "Your company has developed innovative solar panel technology offering 15% higher efficiency than market leaders. You're entering the highly competitive German renewable energy market.",
+                goals: [
+                    "Enter the German solar technology market",
+                    "Establish EU manufacturing presence",
+                    "Access German engineering talent",
+                    "Achieve profitability within 3 years"
+                ],
+                market: [
+                    "Market valued at €30 billion annually",
+                    "Solar segment growing at 8% annually",
+                    "Highly skilled workforce",
+                    "Strict quality standards required",
+                    "High labor costs but excellent productivity",
+                    "Strong government support for renewables"
+                ],
+                acquisition: {
+                    name: "SolarTech GmbH",
+                    cost: 41.3,
+                    details: [
+                        "4% market share in German solar panels",
+                        "€40M annual revenue, 9% profit margin",
+                        "Industry 4.0 manufacturing facility near Dresden",
+                        "R&D center with 45 engineers, 12 patents pending",
+                        "ISO 9001 and all EU certifications",
+                        "Distribution in Germany, Austria, Switzerland",
+                        "Facility at 70% capacity"
+                    ]
+                },
+                greenfield: {
+                    name: "New Facility",
+                    cost: 44.5,
+                    details: [
+                        "Land in industrial park: $8.7M",
+                        "EU-standard construction: $16.3M",
+                        "Equipment and technology: $13M",
+                        "Regulatory approvals: $2.2M",
+                        "Hiring and training: $4.3M",
+                        "14-18 months to operational",
+                        "$3.3M regional development incentives"
+                    ]
+                },
+                results: {
+                    acquisition: { profit: 22, revenue: 180, marketShare: "6%", roi: "53%", breakeven: "Late-Year 1" },
+                    greenfield: { profit: 19, revenue: 130, marketShare: "3%", roi: "43%", breakeven: "Mid-Year 2" },
+                    winner: "acquisition",
+                    justification: [
+                        "Lower initial investment ($41.3M vs $44.5M)",
+                        "Immediate access to established distribution channels",
+                        "Higher 3-year profit ($22M vs $19M)",
+                        "Better ROI (53% vs 43%)",
+                        "Much faster break-even (Late-Year 1 vs Mid-Year 2)",
+                        "Existing ISO 9001 and EU certifications",
+                        "Access to R&D center with pending patents"
+                    ]
+                }
+            },
+            {
+                number: 4,
+                title: "Singapore - Luxury Hospitality Market",
+                company: "WellLux (AthleteFirst Division)",
+                description: "Your company has expanded into luxury hospitality with the 'WellLux' brand, combining wellness, fitness, and luxury accommodations. You're targeting affluent business travelers and health-conscious tourists in Singapore.",
+                goals: [
+                    "Enter the competitive Singaporean hospitality market",
+                    "Establish boutique property showcasing wellness concept",
+                    "Capture share of growing wellness tourism",
+                    "Achieve profitability within 4 years"
+                ],
+                market: [
+                    "Market valued at $1.8 billion annually",
+                    "Wellness tourism growing at 13% annually",
+                    "Ranked #2 globally for ease of doing business",
+                    "Competitive with global chains dominating",
+                    "Growing niche for specialized boutique experiences",
+                    "Government incentives for unique tourism"
+                ],
+                acquisition: {
+                    name: "The Merlion Boutique Hotel",
+                    cost: 25,
+                    details: [
+                        "40 rooms in prime central location",
+                        "Loyal business traveler clientele",
+                        "Small but popular spa",
+                        "4.7/5 rating on luxury travel platforms",
+                        "Traditional design requires renovation",
+                        "$3M renovation and rebranding needed",
+                        "6-8 months to relaunch"
+                    ]
+                },
+                greenfield: {
+                    name: "WellLux Express",
+                    cost: 28,
+                    details: [
+                        "50-room custom-built hotel",
+                        "Up-and-coming district location",
+                        "Land and construction: $18M",
+                        "Furnishings and equipment: $6M",
+                        "Marketing and pre-opening: $4M",
+                        "18-24 months to operational",
+                        "Cutting-edge technology and sustainability"
+                    ]
+                },
+                results: {
+                    acquisition: { profit: 15, roi: "60%" },
+                    greenfield: { profit: 18, roi: "64%" },
+                    winner: "greenfield",
+                    justification: [
+                        "Higher 4-year profit ($18M vs $15M)",
+                        "Better ROI (64% vs 60%)",
+                        "Perfect brand alignment from day one",
+                        "Complete design control for WellLux concept",
+                        "Cutting-edge technology and sustainability features",
+                        "50 rooms vs 40 rooms for greater capacity",
+                        "Purpose-built for wellness-focused travelers"
+                    ]
+                }
+            }
+        ];
+
+        function startGame() {
+            gameState.groupNumber = document.getElementById('groupNumber').value;
+            gameState.teamMembers = document.getElementById('teamMembers').value;
+            
+            if (!gameState.groupNumber) {
+                alert('Please enter your group number');
+                return;
+            }
+            
+            gameState.currentRound = 0;
+            showRound(0);
+        }
+
+        function showRound(roundIndex) {
+            const round = rounds[roundIndex];
+            gameState.currentRound = roundIndex + 1;
+            
+            updateHeader();
+            
+            const roundScreen = document.getElementById('roundScreen');
+            roundScreen.innerHTML = `
+                <div class="scenario-header">
+                    <h2>Round ${round.number}: ${round.title}</h2>
+                    <p>${round.company}</p>
+                </div>
+
+                <div class="scenario-content">
+                    <div class="info-section">
+                        <h3>Company Background</h3>
+                        <p>${round.description}</p>
+                    </div>
+                    <div class="info-section">
+                        <h3>Expansion Goals</h3>
+                        <ul>
+                            ${round.goals.map(goal => `<li>• ${goal}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-section" style="margin-bottom: 30px;">
+                    <h3>Market Information</h3>
+                    <ul>
+                        ${round.market.map(info => `<li>• ${info}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <h3 style="margin-bottom: 20px; color: #667eea;">Choose Your Strategy:</h3>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption(${roundIndex}, 'acquisition')">
+                        <h3>🏢 Acquisition</h3>
+                        <div style="font-size: 1.1em; color: #666; margin-bottom: 10px;">${round.acquisition.name}</div>
+                        <div class="cost">$${round.acquisition.cost}M</div>
+                        <ul class="option-details">
+                            ${round.acquisition.details.map(detail => `<li>• ${detail}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="option-card" onclick="selectOption(${roundIndex}, 'greenfield')">
+                        <h3>🏗️ Greenfield Venture</h3>
+                        <div style="font-size: 1.1em; color: #666; margin-bottom: 10px;">${round.greenfield.name}</div>
+                        <div class="cost">$${round.greenfield.cost}M</div>
+                        <ul class="option-details">
+                            ${round.greenfield.details.map(detail => `<li>• ${detail}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="decision-section">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">Key Factors Influencing Your Decision:</h3>
+                    <div class="factors-input">
+                        <div>
+                            <label>Factor 1:</label>
+                            <input type="text" id="factor1" placeholder="Enter key factor">
+                        </div>
+                        <div>
+                            <label>Factor 2:</label>
+                            <input type="text" id="factor2" placeholder="Enter key factor">
+                        </div>
+                        <div>
+                            <label>Factor 3:</label>
+                            <input type="text" id="factor3" placeholder="Enter key factor">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; text-align: center;">
+                    <button class="btn" id="submitBtn" onclick="submitDecision(${roundIndex})" disabled>Submit Decision</button>
+                </div>
+            `;
+
+            showScreen('roundScreen');
+        }
+
+        function selectOption(roundIndex, type) {
+            const cards = document.querySelectorAll('.option-card');
+            cards.forEach(card => card.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            
+            gameState.decisions[roundIndex] = type;
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function submitDecision(roundIndex) {
+            const factor1 = document.getElementById('factor1').value;
+            const factor2 = document.getElementById('factor2').value;
+            const factor3 = document.getElementById('factor3').value;
+
+            if (!gameState.decisions[roundIndex]) {
+                alert('Please select an option');
+                return;
+            }
+
+            const round = rounds[roundIndex];
+            const decision = gameState.decisions[roundIndex];
+            const cost = decision === 'acquisition' ? round.acquisition.cost : round.greenfield.cost;
+            
+            // Calculate finances
+            const remaining = gameState.budget - cost;
+            const profit = round.results[decision].profit;
+            const newBudget = remaining + profit;
+
+            // Store round data
+            gameState.rounds.push({
+                number: round.number,
+                title: round.title,
+                decision: decision,
+                cost: cost,
+                remaining: remaining,
+                profit: profit,
+                factors: [factor1, factor2, factor3].filter(f => f)
+            });
+
+            // Update state
+            gameState.budget = newBudget;
+            gameState.totalProfit += profit;
+
+            // Show waiting screen instead of results
+            showWaitingScreen(roundIndex);
+        }
+
+        function showWaitingScreen(roundIndex) {
+            const round = rounds[roundIndex];
+            const decision = gameState.decisions[roundIndex];
+            const roundData = gameState.rounds[roundIndex];
+
+            const waitingScreen = document.getElementById('waitingScreen');
+            waitingScreen.innerHTML = `
+                <div class="waiting-screen-content">
+                    <div class="waiting-icon">⏳</div>
+                    <h2>Decision Submitted!</h2>
+                    <p>Waiting for professor to release Round ${round.number} results...</p>
+
+                    <div class="decision-summary">
+                        <h3>Your Team's Decision Summary:</h3>
+                        <div class="choice-badge">
+                            ${decision === 'acquisition' ? '🏢 Acquisition' : '🏗️ Greenfield Venture'}
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <strong>Investment Amount:</strong> ${roundData.cost}M
+                        </div>
+                        ${roundData.factors.length > 0 ? `
+                            <div style="margin-top: 15px;">
+                                <strong>Key Factors:</strong>
+                                <ul style="margin-top: 10px; padding-left: 25px;">
+                                    ${roundData.factors.map(f => `<li>${f}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="code-input-section">
+                        <label style="display: block; margin-bottom: 15px; font-size: 1.1em; color: #333;">
+                            Enter Professor's Code to View Results:
+                        </label>
+                        <input 
+                            type="text" 
+                            id="professorCode" 
+                            placeholder="Enter code"
+                            maxlength="20"
+                            onkeypress="if(event.key === 'Enter') verifyCode(${roundIndex})"
+                        >
+                        <div id="codeError" class="code-error" style="display: none;">
+                            Incorrect code. Please wait for professor's announcement.
+                        </div>
+                        <button class="btn" onclick="verifyCode(${roundIndex})" style="margin-top: 20px;">
+                            View Results
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 30px; color: #999; font-size: 0.95em;">
+                        <p>💡 While waiting, discuss with your team:</p>
+                        <ul style="list-style: none; padding: 0; margin-top: 10px;">
+                            <li>• What factors most influenced your decision?</li>
+                            <li>• What are the potential risks of your choice?</li>
+                            <li>• How might this decision affect future rounds?</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            showScreen('waitingScreen');
+        }
+
+        function verifyCode(roundIndex) {
+            const inputCode = document.getElementById('professorCode').value.trim().toUpperCase();
+            const correctCode = professorCodes[roundIndex + 1];
+            const errorDiv = document.getElementById('codeError');
+
+            if (inputCode === correctCode) {
+                errorDiv.style.display = 'none';
+                showResults(roundIndex);
+            } else {
+                errorDiv.style.display = 'block';
+                document.getElementById('professorCode').value = '';
+                document.getElementById('professorCode').focus();
+            }
+        }
+
+        function showResults(roundIndex) {
+            const round = rounds[roundIndex];
+            const decision = gameState.decisions[roundIndex];
+            const winner = round.results.winner;
+            const roundData = gameState.rounds[roundIndex];
+
+            const resultsScreen = document.getElementById('resultsScreen');
+            resultsScreen.innerHTML = `
+                <div class="scenario-header">
+                    <h2>Round ${round.number} Results: ${round.title}</h2>
+                </div>
+
+                <h3 style="text-align: center; color: #667eea; margin-bottom: 30px;">
+                    Your Choice: ${decision === 'acquisition' ? '🏢 Acquisition' : '🏗️ Greenfield Venture'}
+                </h3>
+
+                <div class="results-comparison">
+                    <div class="result-card ${winner === 'acquisition' ? 'winner' : 'loser'}">
+                        <h3>🏢 Acquisition</h3>
+                        ${winner === 'acquisition' ? '<div class="winner-badge">✓ OPTIMAL CHOICE</div>' : ''}
+                        <div class="result-metrics">
+                            <div class="metric-row">
+                                <span class="metric-label">Initial Investment:</span>
+                                <span>${round.acquisition.cost}M</span>
+                            </div>
+                            ${round.results.acquisition.revenue ? `
+                            <div class="metric-row">
+                                <span class="metric-label">Total Revenue:</span>
+                                <span>${round.results.acquisition.revenue}M</span>
+                            </div>` : ''}
+                            <div class="metric-row">
+                                <span class="metric-label">Total Profit:</span>
+                                <span>${round.results.acquisition.profit}M</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">ROI:</span>
+                                <span>${round.results.acquisition.roi}</span>
+                            </div>
+                            ${round.results.acquisition.marketShare ? `
+                            <div class="metric-row">
+                                <span class="metric-label">Market Share:</span>
+                                <span>${round.results.acquisition.marketShare}</span>
+                            </div>` : ''}
+                            ${round.results.acquisition.breakeven ? `
+                            <div class="metric-row">
+                                <span class="metric-label">Break-even:</span>
+                                <span>${round.results.acquisition.breakeven}</span>
+                            </div>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="result-card ${winner === 'greenfield' ? 'winner' : 'loser'}">
+                        <h3>🏗️ Greenfield Venture</h3>
+                        ${winner === 'greenfield' ? '<div class="winner-badge">✓ OPTIMAL CHOICE</div>' : ''}
+                        <div class="result-metrics">
+                            <div class="metric-row">
+                                <span class="metric-label">Initial Investment:</span>
+                                <span>${round.greenfield.cost}M</span>
+                            </div>
+                            ${round.results.greenfield.revenue ? `
+                            <div class="metric-row">
+                                <span class="metric-label">Total Revenue:</span>
+                                <span>${round.results.greenfield.revenue}M</span>
+                            </div>` : ''}
+                            <div class="metric-row">
+                                <span class="metric-label">Total Profit:</span>
+                                <span>${round.results.greenfield.profit}M</span>
+                            </div>
+                            <div class="metric-row">
+                                <span class="metric-label">ROI:</span>
+                                <span>${round.results.greenfield.roi}</span>
+                            </div>
+                            ${round.results.greenfield.marketShare ? `
+                            <div class="metric-row">
+                                <span class="metric-label">Market Share:</span>
+                                <span>${round.results.greenfield.marketShare}</span>
+                            </div>` : ''}
+                            ${round.results.greenfield.breakeven ? `
+                            <div class="metric-row">
+                                <span class="metric-label">Break-even:</span>
+                                <span>${round.results.greenfield.breakeven}</span>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="justification">
+                    <h3>Why ${winner === 'acquisition' ? 'Acquisition' : 'Greenfield'} Was the Optimal Choice:</h3>
+                    <ul>
+                        ${round.results.justification.map(reason => `<li>${reason}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="financial-summary">
+                    <h3>Your Financial Summary - Round ${round.number}</h3>
+                    <div class="financial-row">
+                        <span>Budget Available (Start of Round):</span>
+                        <span>${roundData.remaining + roundData.cost}M</span>
+                    </div>
+                    <div class="financial-row">
+                        <span>Investment Made (${decision === 'acquisition' ? 'Acquisition' : 'Greenfield'}):</span>
+                        <span>-${roundData.cost}M</span>
+                    </div>
+                    <div class="financial-row">
+                        <span>Remaining from Investment:</span>
+                        <span>${roundData.remaining.toFixed(1)}M</span>
+                    </div>
+                    <div class="financial-row">
+                        <span>Profit Achieved This Round:</span>
+                        <span>+${roundData.profit}M</span>
+                    </div>
+                    <div class="financial-row">
+                        <span>Total Funds for Next Round:</span>
+                        <span>${gameState.budget.toFixed(1)}M</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; text-align: center;">
+                    ${roundIndex < rounds.length - 1 ? 
+                        `<button class="btn" onclick="showRound(${roundIndex + 1})">Continue to Round ${roundIndex + 2}</button>` :
+                        `<button class="btn" onclick="showFinalResults()">View Final Results</button>`
+                    }
+                </div>
+            `;
+
+            updateHeader();
+            showScreen('resultsScreen');
+        }
+
+        function showFinalResults() {
+            const finalScreen = document.getElementById('finalScreen');
+            
+            finalScreen.innerHTML = `
+                <div class="final-score">
+                    <h2>🏆 Game Complete!</h2>
+                    <p style="font-size: 1.2em; margin: 10px 0;">Group #${gameState.groupNumber}</p>
+                    <div style="font-size: 1.3em; margin: 20px 0;">Total Cumulative Profit</div>
+                    <div class="total">${gameState.totalProfit}M</div>
+                    <div style="font-size: 1.2em; margin-top: 20px;">Final Budget: ${gameState.budget.toFixed(1)}M</div>
+                </div>
+
+                <h3 style="color: #667eea; margin-bottom: 20px;">Round-by-Round Summary:</h3>
+                <div class="round-summary">
+                    ${gameState.rounds.map(r => `
+                        <div class="round-card">
+                            <h4>Round ${r.number}: ${r.title}</h4>
+                            <div class="choice">
+                                ${r.decision === 'acquisition' ? '🏢 Acquisition' : '🏗️ Greenfield'}
+                            </div>
+                            <div style="margin: 10px 0;">
+                                <div>Investment: ${r.cost}M</div>
+                                <div class="profit">Profit: +${r.profit}M</div>
+                            </div>
+                            ${r.factors.length > 0 ? `
+                                <div style="margin-top: 15px; font-size: 0.9em;">
+                                    <strong>Key Factors:</strong>
+                                    <ul style="margin-top: 5px; padding-left: 20px;">
+                                        ${r.factors.map(f => `<li>${f}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="reflection-section">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">Team Reflection Questions:</h3>
+                    
+                    <div class="reflection-question">
+                        <h4>1. Looking back, would you change any of your decisions? Why?</h4>
+                        <textarea id="reflection1" rows="3" placeholder="Type your team's discussion..."></textarea>
+                    </div>
+
+                    <div class="reflection-question">
+                        <h4>2. What patterns did you notice about when acquisition vs. greenfield was the better strategy?</h4>
+                        <textarea id="reflection2" rows="3" placeholder="Type your team's discussion..."></textarea>
+                    </div>
+
+                    <div class="reflection-question">
+                        <h4>3. How did market characteristics influence the optimal entry strategy?</h4>
+                        <textarea id="reflection3" rows="3" placeholder="Type your team's discussion..."></textarea>
+                    </div>
+
+                    <div class="reflection-question">
+                        <h4>4. How did financial constraints from previous decisions impact your later choices?</h4>
+                        <textarea id="reflection4" rows="3" placeholder="Type your team's discussion..."></textarea>
+                    </div>
+
+                    <div class="reflection-question">
+                        <h4>5. What was the most challenging aspect of the decision-making process?</h4>
+                        <textarea id="reflection5" rows="3" placeholder="Type your team's discussion..."></textarea>
+                    </div>
+                </div>
+
+                <div class="info-section" style="margin-top: 30px; background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);">
+                    <h3>Learning Objectives Review</h3>
+                    <p style="margin-bottom: 15px;">This simulation helped you understand:</p>
+                    <ul>
+                        <li>• The strategic factors that influence market entry mode decisions</li>
+                        <li>• How to evaluate the trade-offs between different entry strategies</li>
+                        <li>• The long-term implications of market entry decisions</li>
+                        <li>• How different market characteristics affect optimal entry strategies</li>
+                        <li>• The compounding effects of sequential strategic decisions</li>
+                    </ul>
+                </div>
+
+                <div style="margin-top: 30px; text-align: center;">
+                    <button class="btn" onclick="printResults()">Print Results</button>
+                    <button class="btn" onclick="location.reload()" style="margin-left: 15px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">Start New Game</button>
+                </div>
+            `;
+
+            showScreen('finalScreen');
+        }
+
+        function updateHeader() {
+            document.getElementById('currentRound').textContent = gameState.currentRound > 0 ? 
+                `Round ${gameState.currentRound} of 4` : '-';
+            document.getElementById('availableBudget').textContent = `${gameState.budget.toFixed(1)}M`;
+            document.getElementById('totalProfit').textContent = `${gameState.totalProfit}M`;
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function printResults() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
